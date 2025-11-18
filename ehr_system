@@ -1,0 +1,385 @@
+
+CREATE DATABASE ehr_system;
+
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    full_name VARCHAR(150) NOT NULL,
+    email VARCHAR(150) UNIQUE,
+    phone VARCHAR(20),
+    access ENUM('Administrator','Doctor','Staff') NOT NULL DEFAULT 'Staff',
+    status ENUM('Active','Inactive') DEFAULT 'Active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+INSERT INTO users (username, password, full_name, email, phone, access, status)
+VALUES
+('admin1', 'Admin123', 'PhilCST', 'alice@example.com', '123-456-7890', 'Administrator', 'Active'),
+('Doc_Cyrone', 'Doc_Cy', 'Dr. Cyrone Reduban', 'Cy.banner@clinic.com', '987-654-3210', 'Doctor', 'Active'),
+('reception.jane', 'Welcome123',  'Jane Doe', 'jane.doe@clinic.com', '555-234-5678', 'Staff', 'Active'),
+('Doc_Kevin', 'Kev123', 'Dr. Kevin Sindayen', 'kevin.sys@hospital.org', '444-123-9999', 'Doctor', 'Active'),
+('Doc_Arjay', 'Arjay123', 'Dr. Arjay Tumanan', 'arjay.sys@optal.org', '666-890-6754', 'Doctor', 'Active'),
+('Admin_Larry', 'SuperSecure!', 'DA. Larry Fel', 'larry.admin@medsys.net', '333-999-1111', 'Administrator', 'Active');
+
+
+CREATE TABLE patients (
+    patient_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,  -- ✅ Added: to link patient to a user (doctor/admin)
+    first_name VARCHAR(100) NOT NULL,
+    middle_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    suffix VARCHAR(50),
+    gender ENUM('Male', 'Female', 'Other') NOT NULL,
+    date_of_birth DATE NOT NULL,
+    civil_status ENUM('Single','Married','Divorce','Widowed','Separated'),
+    disability VARCHAR(50),
+    age INT,
+    phone VARCHAR(20),
+    email VARCHAR(150),
+    address TEXT,
+    blood_type ENUM('A+','A-','B+','B-','AB+','AB-','O+','O-') DEFAULT NULL,
+    medical_history TEXT,
+    allergies TEXT,
+    status ENUM('Active','Pending','Inactive') DEFAULT 'Active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_patient_user FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+
+INSERT INTO patients (
+    user_id, first_name, middle_name, last_name, suffix, gender, date_of_birth, civil_status,
+    disability, age, phone, email, address, blood_type, medical_history, allergies, status
+)
+VALUES 
+(4,'John', 'Alexander', 'Doe', NULL, 'Male', '1985-04-12', 'Single', NULL, 38, '555-1234', 'john.doe@example.com', '123 Maple St, Springfield', 'O+', 'None', 'Penicillin', 'Active'),
+(5,'Jane', 'Bethany', 'Smith', NULL, 'Female', '1990-08-23', 'Married', NULL, 33, '555-5678', 'jane.smith@example.com', '456 Oak St, Springfield', 'A+', 'Asthma', 'None', 'Active'),
+(4,'Carlos', 'Miguel', 'Garcia', 'Jr.', 'Male', '1978-12-05', 'Married', 'Visual Impairment', 45, '555-9012', 'carlos.garcia@example.com', '789 Pine St, Springfield', 'B-', 'Diabetes', 'Sulfa Drugs', 'Active'),
+(5,'Linda', 'Catherine', 'Johnson', NULL, 'Female', '1982-03-15', 'Divorce', NULL, 41, '555-3456', 'linda.johnson@example.com', '321 Cedar St, Springfield', 'AB+', 'Hypertension', 'None', 'Active'),
+(4,'Michael', 'Daniel', 'Brown', NULL, 'Male', '1995-07-30', 'Single', NULL, 28, '555-7890', 'michael.brown@example.com', '654 Spruce St, Springfield', 'O-', 'None', 'Peanuts', 'Active'),
+
+(2,'Sophia', 'Elaine', 'Davis', NULL, 'Female', '2000-01-10', 'Single', 'Hearing Impairment', 23, '555-2345', 'sophia.davis@example.com', '987 Birch St, Springfield', 'A-', 'None', 'None', 'Active'),
+(2,'David', 'Francis', 'Martinez', NULL, 'Male', '1969-11-25', 'Married', NULL, 54, '555-6789', 'david.martinez@example.com', '159 Elm St, Springfield', 'B+', 'Heart Disease', 'None', 'Active'),
+(2,'Emily', 'Grace', 'Lopez', NULL, 'Female', '1987-05-19', 'Widowed', NULL, 36, '555-0123', 'emily.lopez@example.com', '753 Willow St, Springfield', 'AB-', 'None', 'Latex', 'Active'),
+(2,'James', 'Henry', 'Wilson', NULL, 'Male', '1993-09-14', 'Single', NULL, 30, '555-4567', 'james.wilson@example.com', '852 Chestnut St, Springfield', 'O+', 'Allergic Rhinitis', 'Dust', 'Active'),
+(2,'Olivia', 'Isabelle', 'Anderson', NULL, 'Female', '1989-06-02', 'Married', NULL, 34, '555-8910', 'olivia.anderson@example.com', '951 Poplar St, Springfield', 'A+', 'Thyroid Disorder', 'None', 'Active'),
+
+(4,'Daniel', 'Jacob', 'Thomas', NULL, 'Male', '1975-10-20', 'Separated', NULL, 48, '555-3457', 'daniel.thomas@example.com', '147 Walnut St, Springfield', 'B-', 'None', 'None', 'Active'),
+(5,'Mia', 'Katherine', 'Taylor', NULL, 'Female', '1998-04-05', 'Single', 'Mobility Impairment', 25, '555-6780', 'mia.taylor@example.com', '369 Aspen St, Springfield', 'O-', 'None', 'None', 'Active'),
+(5,'Robert', 'Leonard', 'Moore', 'Sr.', 'Male', '1965-02-17', 'Married', NULL, 58, '555-9011', 'robert.moore@example.com', '258 Fir St, Springfield', 'A+', 'Arthritis', 'Penicillin', 'Active'),
+(4,'Emma', 'Marie', 'Jackson', NULL, 'Female', '1992-07-25', 'Divorce', NULL, 31, '555-2346', 'emma.jackson@example.com', '753 Maple St, Springfield', 'AB+', 'None', 'None', 'Active'),
+(5,'William', 'Nicholas', 'White', NULL, 'Male', '1983-11-11', 'Married', NULL, 40, '555-7891', 'william.white@example.com', '159 Oak St, Springfield', 'B+', 'Asthma', 'None', 'Active'),
+
+(2,'Ava', 'Olivia', 'Harris', NULL, 'Female', '2001-03-30', 'Single', NULL, 22, '555-1235', 'ava.harris@example.com', '456 Pine St, Springfield', 'O+', 'None', 'None', 'Active'),
+(2,'Joseph', 'Patrick', 'Martin', NULL, 'Male', '1970-08-08', 'Widowed', NULL, 53, '555-5679', 'joseph.martin@example.com', '789 Cedar St, Springfield', 'A-', 'Diabetes', 'Gluten', 'Active'),
+(4,'Isabella', 'Quinn', 'Thompson', NULL, 'Female', '1996-12-12', 'Single', NULL, 27, '555-9013', 'isabella.thompson@example.com', '321 Spruce St, Springfield', 'B-', 'None', 'None', 'Active'),
+(5,'Charles', 'Richard', 'Garcia', NULL, 'Male', '1988-05-03', 'Married', NULL, 35, '555-3458', 'charles.garcia@example.com', '654 Birch St, Springfield', 'AB-', 'Hypertension', 'None', 'Active'),
+(5,'Amelia', 'Samantha', 'Martinez', NULL, 'Female', '1994-09-21', 'Single', 'Visual Impairment', 29, '555-6781', 'amelia.martinez@example.com', '987 Elm St, Springfield', 'O-', 'None', 'Peanuts', 'Active');
+
+
+CREATE TABLE medical_records (
+    record_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    user_id INT,
+    visit_date DATE NOT NULL,
+    reason_for_visit VARCHAR(255),
+    diagnosis TEXT,
+    treatment_plan TEXT,
+    medications_prescribed TEXT,
+    vital_signs TEXT,  -- e.g., BP: 120/80, HR: 72 bpm, Temp: 36.7°C
+    notes TEXT,
+    follow_up_date DATE,
+    status ENUM('Ongoing', 'Resolved', 'Referred', 'Follow-up') DEFAULT 'Ongoing',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    -- Foreign keys
+    CONSTRAINT fk_medical_patient FOREIGN KEY (patient_id)
+        REFERENCES patients(patient_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+
+    CONSTRAINT fk_medical_user FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+
+INSERT INTO medical_records 
+(patient_id, user_id, visit_date, reason_for_visit, diagnosis, treatment_plan, medications_prescribed, vital_signs, notes, follow_up_date, status)
+VALUES
+(1, 4, '2025-09-01', 'Fever and chills', 'Viral infection', 'Hydration and rest', 'Paracetamol 500mg', 'BP: 110/70, Temp: 38.5°C, HR: 92 bpm', 'Advised to monitor fever.', '2025-09-05', 'Ongoing'),
+(2, 5, '2025-08-30', 'Regular checkup', 'No abnormalities', 'Routine wellness guidance', 'Multivitamins', 'BP: 120/80, Temp: 36.6°C, HR: 72 bpm', 'Patient in good health.', NULL, 'Resolved'),
+(3, 4, '2025-09-02', 'Chest pain', 'Mild GERD', 'Diet modification, medication', 'Omeprazole 20mg OD', 'BP: 118/75, HR: 78 bpm', 'Referred to gastroenterologist if no improvement.', '2025-09-16', 'Follow-up'),
+(4, 5, '2025-09-04', 'Persistent cough', 'Acute bronchitis', 'Cough suppressants and antibiotics', 'Ambroxol, Azithromycin', 'BP: 125/85, Temp: 37.8°C, HR: 88 bpm', 'Advised rest and fluids.', '2025-09-11', 'Ongoing'),
+(5, 4, '2025-09-03', 'Routine prenatal checkup', 'Normal pregnancy', 'Continue prenatal vitamins', 'Iron, Folic Acid', 'BP: 110/70, HR: 78 bpm', 'No concerns at this stage.', '2025-09-17', 'Ongoing'),
+
+(6, 2, '2025-08-28', 'High blood sugar', 'Type 2 Diabetes Mellitus', 'Diet control, oral hypoglycemics', 'Metformin 500mg BID', 'BP: 130/85, FBS: 140 mg/dL', 'Educated about diabetes management.', '2025-09-10', 'Ongoing'),
+(7, 2, '2025-09-01', 'Headache and blurred vision', 'Hypertension', 'Start antihypertensive', 'Amlodipine 5mg OD', 'BP: 150/100, HR: 80 bpm', 'Monitor BP at home.', '2025-09-15', 'Follow-up'),
+(8, 2, '2025-09-03', 'Skin rash', 'Contact dermatitis', 'Topical steroids, antihistamines', 'Hydrocortisone cream, Cetirizine', 'BP: 122/78, Temp: 36.7°C', 'Avoid allergens.', NULL, 'Resolved'),
+(9, 2, '2025-09-02', 'Back pain', 'Lumbar strain', 'Physical therapy and rest', 'Ibuprofen 400mg TID', 'BP: 118/76, HR: 75 bpm', 'Advised posture correction.', '2025-09-18', 'Ongoing'),
+(10, 2, '2025-09-05', 'Joint pain', 'Osteoarthritis', 'Exercise, NSAIDs', 'Naproxen 250mg BID', 'BP: 128/80', 'Encouraged daily walking.', NULL, 'Ongoing'),
+
+(11, 4, '2025-08-29', 'Wound check', 'Healing surgical wound', 'Continue wound care', 'Antibiotic ointment', 'BP: 117/77, HR: 70 bpm', 'No sign of infection.', '2025-09-07', 'Follow-up'),
+(12, 5, '2025-09-04', 'Follow-up on Dengue', 'Recovery phase', 'Hydration, rest', 'ORS solution', 'BP: 110/65, Temp: 37.0°C', 'Platelet count improving.', NULL, 'Resolved'),
+(13, 5, '2025-09-06', 'COVID symptoms', 'Suspected COVID-19', 'Swab test, home isolation', 'Paracetamol, fluids', 'BP: 112/70, Temp: 37.9°C', 'Monitor symptoms, alert if worsens.', '2025-09-10', 'Ongoing'),
+(14, 4, '2025-09-01', 'UTI symptoms', 'Urinary Tract Infection', 'Antibiotics', 'Ciprofloxacin 500mg BID', 'BP: 120/75', 'Advised to drink water frequently.', '2025-09-08', 'Ongoing'),
+(15, 5, '2025-09-03', 'Stomach pain', 'Gastritis', 'PPI and bland diet', 'Pantoprazole 40mg OD', 'BP: 115/75', 'Avoid spicy foods.', '2025-09-10', 'Follow-up'),
+
+(16, 2, '2025-09-02', 'Annual physical exam', 'Healthy', 'None', 'None', 'BP: 120/80, Temp: 36.5°C', 'Fit for work/school.', NULL, 'Resolved'),
+(17, 2, '2025-09-04', 'Cough and cold', 'Common cold', 'Supportive care', 'Phenylephrine, Paracetamol', 'BP: 118/76, Temp: 38.1°C', 'No antibiotics needed.', NULL, 'Resolved'),
+(18, 4, '2025-09-05', 'Hypertension follow-up', 'Controlled BP', 'Continue medication', 'Amlodipine 5mg OD', 'BP: 125/80', 'No side effects reported.', '2025-09-19', 'Ongoing'),
+(19, 5, '2025-09-03', 'Eye irritation', 'Conjunctivitis', 'Antibiotic drops', 'Tobramycin drops', 'BP: 118/72', 'Advised hygiene practices.', NULL, 'Resolved'),
+(20, 5, '2025-09-01', 'Dizziness', 'Vertigo (BPPV)', 'Vestibular exercises', 'Betahistine 16mg BID', 'BP: 110/65', 'Monitor response to medication.', '2025-09-10', 'Ongoing');
+
+CREATE TABLE lab_records (
+    lab_record_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    user_id INT,
+    test_name VARCHAR(150) NOT NULL,
+    test_type VARCHAR(100),
+    result TEXT,
+    normal_range VARCHAR(100),
+    unit VARCHAR(50),
+    test_date DATE NOT NULL,
+    result_date DATE,
+    status ENUM('Pending', 'Completed', 'Cancelled') DEFAULT 'Pending',
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_lab_patient FOREIGN KEY (patient_id) REFERENCES patients(patient_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT fk_lab_user FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+
+
+INSERT INTO lab_records (patient_id, user_id, test_name, test_type, result, normal_range, unit, test_date, result_date, status, notes)
+VALUES
+(1, 4, 'Complete Blood Count (CBC)', 'Blood Test', 'WBC: 6.5, RBC: 4.7, HGB: 13.5', 'WBC: 4.5–11.0', 'x10^9/L', '2025-09-01', '2025-09-02', 'Completed', 'Normal result'),
+(2, 5, 'Fasting Blood Sugar', 'Blood Test', '95', '70–100', 'mg/dL', '2025-09-01', '2025-09-01', 'Completed', 'Slightly elevated'),
+(3, 4, 'Lipid Profile', 'Blood Test', 'Total Chol: 210, LDL: 140, HDL: 38', 'LDL < 130, HDL > 40', 'mg/dL', '2025-09-02', '2025-09-03', 'Completed', 'LDL above normal'),
+(4, 5, 'Chest X-ray', 'Imaging', 'No active pulmonary disease', NULL, NULL, '2025-09-01', '2025-09-02', 'Completed', 'Clear lungs'),
+(5, 4, 'Urinalysis', 'Urine Test', 'Color: Yellow, Protein: Negative, Glucose: Negative', 'Protein: Negative, Glucose: Negative', NULL, '2025-09-04', '2025-09-04', 'Completed', 'Normal urinalysis'),
+
+(6, 2, 'Liver Function Test', 'Blood Test', 'ALT: 32, AST: 30', 'ALT/AST < 40', 'U/L', '2025-09-02', '2025-09-02', 'Completed', 'Within normal limits'),
+(7, 2, 'Creatinine', 'Blood Test', '1.1', '0.6–1.2', 'mg/dL', '2025-09-03', '2025-09-03', 'Completed', 'Normal'),
+(8, 2, 'Electrolytes Panel', 'Blood Test', 'Na: 140, K: 4.2, Cl: 102', 'Na: 135–145, K: 3.5–5.0', 'mmol/L', '2025-09-03', '2025-09-03', 'Completed', 'Balanced levels'),
+(9, 2, 'Thyroid Panel', 'Blood Test', 'TSH: 2.5, FT4: 1.2', 'TSH: 0.4–4.0', 'µIU/mL', '2025-09-04', '2025-09-05', 'Completed', 'Normal thyroid function'),
+(10, 2, 'HbA1c', 'Blood Test', '6.3%', '< 5.7%', '%', '2025-09-05', '2025-09-05', 'Completed', 'Prediabetic range'),
+
+(11, 4, 'Stool Examination', 'Stool Test', 'Normal flora, no parasites', 'No ova/parasites', NULL, '2025-09-05', '2025-09-06', 'Completed', 'No abnormal findings'),
+(12, 5, 'Dengue NS1 Antigen', 'Blood Test', 'Negative', 'Negative', NULL, '2025-09-01', '2025-09-02', 'Completed', 'No dengue infection'),
+(13, 5, 'COVID-19 PCR', 'Swab Test', 'Negative', 'Negative', NULL, '2025-09-04', '2025-09-05', 'Completed', 'No viral RNA detected'),
+(14, 4, 'Urine Culture', 'Urine Test', 'No growth after 48 hours', 'No growth', NULL, '2025-09-02', '2025-09-04', 'Completed', 'No infection'),
+(15, 5, 'H. Pylori Antigen', 'Stool Test', 'Positive', 'Negative', NULL, '2025-09-03', '2025-09-04', 'Completed', 'Treatment recommended'),
+
+(16, 2, 'Vitamin D', 'Blood Test', '28', '30–100', 'ng/mL', '2025-09-06', '2025-09-07', 'Completed', 'Insufficient level'),
+(17, 2, 'Calcium', 'Blood Test', '9.5', '8.6–10.2', 'mg/dL', '2025-09-06', '2025-09-06', 'Completed', 'Normal calcium'),
+(18, 4, 'Chest X-ray', 'Imaging', 'Mild hyperinflation, no consolidation', NULL, NULL, '2025-09-04', '2025-09-05', 'Completed', 'Consider COPD evaluation'),
+(19, 5, 'Pap Smear', 'Cervical Screening', 'Normal epithelial cells', 'Negative for malignancy', NULL, '2025-09-01', '2025-09-03', 'Completed', 'Routine screening'),
+(20, 5, 'Blood Typing', 'Blood Test', 'O+', 'N/A', NULL, '2025-09-01', '2025-09-01', 'Completed', 'Confirmed blood group');
+
+CREATE TABLE prescriptions (
+    prescription_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    user_id INT NOT NULL,
+    date_issued DATE NOT NULL,
+    medication_name VARCHAR(150) NOT NULL,
+    dosage VARCHAR(50) NOT NULL,               -- e.g., 500mg
+    form VARCHAR(50),                          -- e.g., tablet, capsule, syrup
+    route VARCHAR(50),                         -- e.g., oral, topical, intravenous
+    frequency VARCHAR(100),                    -- e.g., twice a day
+    duration VARCHAR(50),                      -- e.g., 7 days
+    quantity INT,
+    refills_allowed INT DEFAULT 0,
+    instructions TEXT,
+    notes TEXT,
+    status ENUM('Active', 'Completed', 'Cancelled') DEFAULT 'Active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    -- Foreign Keys
+    CONSTRAINT fk_prescription_patient 
+        FOREIGN KEY (patient_id) 
+        REFERENCES patients(patient_id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+
+    CONSTRAINT fk_prescription_user 
+        FOREIGN KEY (user_id) 
+        REFERENCES users(user_id)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB;
+
+INSERT INTO prescriptions (patient_id, user_id, date_issued, medication_name, dosage, form, route, frequency, duration, quantity, refills_allowed, instructions, notes, status)
+VALUES
+(1, 4, '2025-09-01', 'Amoxicillin', '500mg', 'Capsule', 'Oral', '3 times a day', '7 days', 21, 1, 'Take after meals', 'No dairy intake within 1 hour', 'Active'),
+(2, 5, '2025-08-25', 'Ibuprofen', '200mg', 'Tablet', 'Oral', 'Every 6 hours as needed', '5 days', 20, 0, 'Take with a full glass of water', 'Avoid if stomach upset', 'Completed'),
+(3, 4, '2025-09-05', 'Metformin', '850mg', 'Tablet', 'Oral', 'Twice a day', '30 days', 60, 2, 'With breakfast and dinner', 'Monitor blood sugar weekly', 'Active'),
+(4, 4, '2025-09-03', 'Lisinopril', '10mg', 'Tablet', 'Oral', 'Once daily', '30 days', 30, 0, 'Preferably in morning', 'Check blood pressure twice a week', 'Active'),
+(5, 5, '2025-08-30', 'Prednisone', '20mg', 'Tablet', 'Oral', 'Once daily', '5 days', 5, 0, 'Take with food to avoid GI upset', 'Taper as instructed', 'Completed'),
+
+(6, 2, '2025-09-02', 'Omeprazole', '20mg', 'Capsule', 'Oral', 'Once daily before breakfast', '14 days', 14, 0, 'Do not crush capsule', 'Avoid spicy food', 'Active'),
+(7, 2, '2025-09-07', 'Atorvastatin', '40mg', 'Tablet', 'Oral', 'Once daily at night', '30 days', 30, 1, 'Consistency in time of day important', 'Monitor lipid profile in 4 weeks', 'Active'),
+(8, 2, '2025-08-29', 'Albuterol Inhaler', '2 puffs', 'Inhaler', 'Respiratory', 'Every 4–6 hours as needed', '7 days', 150, 0, 'Shake well before use', 'Rinse mouth after use', 'Completed'),
+(9, 2, '2025-09-10', 'Azithromycin', '250mg', 'Tablet', 'Oral', 'Once daily', '5 days', 5, 0, 'Take on empty stomach', 'May cause mild stomach upset', 'Active'),
+(10, 2, '2025-08-15', 'Levothyroxine', '75µg', 'Tablet', 'Oral', 'Once daily', '30 days', 30, 0, 'Take on empty stomach, 30 minutes before food', 'Check TSH in 6 weeks', 'Active'),
+
+(11, 4, '2025-09-08', 'Gabapentin', '300mg', 'Capsule', 'Oral', 'Three times a day', '14 days', 42, 0, 'Even spacing between doses', 'May cause drowsiness', 'Active'),
+(12, 5, '2025-09-12', 'Hydrochlorothiazide', '25mg', 'Tablet', 'Oral', 'Once daily', '30 days', 30, 0, 'Take early in morning to avoid nocturia', 'Monitor electrolytes', 'Active'),
+(13, 5, '2025-09-09', 'Ciprofloxacin', '500mg', 'Tablet', 'Oral', 'Twice daily', '7 days', 14, 0, 'Full course even if symptoms improve', 'Avoid dairy and antacids', 'Active'),
+(14, 4, '2025-08-20', 'Fluconazole', '150mg', 'Tablet', 'Oral', 'Single dose', '1 day', 1, 0, 'Take with plenty of water', 'Monitor for liver issues', 'Completed'),
+(15, 5, '2025-09-11', 'Melatonin', '5mg', 'Tablet', 'Oral', 'At bedtime', '14 days', 14, 0, 'Avoid caffeine after afternoon', 'May cause vivid dreams', 'Active'),
+
+(16, 2, '2025-09-04', 'Cetirizine', '10mg', 'Tablet', 'Oral', 'Once daily', '30 days', 30, 0, 'May cause drowsiness', 'Avoid alcohol during use', 'Active'),
+(17, 2, '2025-08-28', 'Metoprolol', '50mg', 'Tablet', 'Oral', 'Twice daily', '14 days', 28, 0, 'Take with food', 'Monitor heart rate', 'Completed'),
+(18, 4, '2025-09-06', 'Omeprazole', '20mg', 'Capsule', 'Oral', 'Once daily', '30 days', 30, 0, 'Take before breakfast', 'Avoid NSAIDs', 'Active'),
+(19, 4, '2025-09-02', 'Warfarin', '5mg', 'Tablet', 'Oral', 'Once daily', '7 days', 7, 0, 'Keep consistency in diet', 'Frequent INR monitoring', 'Active'),
+(20, 5, '2025-08-31', 'Paracetamol', '500mg', 'Tablet', 'Oral', 'Every 6 hours as needed', '3 days', 12, 0, 'Do not exceed 4g/day', 'Check liver function if prolonged use', 'Completed');
+
+
+
+CREATE TABLE patients (
+    patient_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,  -- Added this column for linking to the users table
+    first_name VARCHAR(100) NOT NULL,
+    middle_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NOT NULL,
+    suffix VARCHAR(50),
+    gender ENUM('Male', 'Female', 'Other') NOT NULL,
+    date_of_birth DATE NOT NULL,
+    civil_status ENUM('Single','Married','Divorce','Widowed','Separated'),
+    disability VARCHAR(50),
+    age INT,
+    phone VARCHAR(20),
+    email VARCHAR(150),
+    address TEXT,
+    blood_type ENUM('A+','A-','B+','B-','AB+','AB-','O+','O-') DEFAULT NULL,
+    medical_history TEXT,
+    allergies TEXT,
+    status ENUM('Active','Pending','Inactive') DEFAULT 'Active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    CONSTRAINT fk_lab_user FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+INSERT INTO patients 
+(user_id, first_name, middle_name, last_name, suffix, gender, date_of_birth, civil_status, disability, age, phone, email, address, blood_type, medical_history, allergies, status)
+VALUES
+(4, 'John', 'A.', 'Doe', NULL, 'Male', '1985-04-12', 'Married', NULL, 40, '09171234567', 'john.doe@email.com', '123 Main St, Quezon City', 'O+', 'Hypertension', 'None', 'Active'),
+(5, 'Mary', 'B.', 'Santos', NULL, 'Female', '1990-09-15', 'Single', NULL, 35, '09181234567', 'mary.santos@email.com', '456 Mabini St, Manila', 'A+', 'Asthma', 'Dust', 'Active'),
+(4, 'Carlos', 'M.', 'Reyes', NULL, 'Male', '1978-11-02', 'Married', NULL, 47, '09991234567', 'carlos.reyes@email.com', '789 P. Burgos St, Makati', 'B+', 'Diabetes', 'Peanuts', 'Active'),
+(5, 'Anna', 'T.', 'Lopez', NULL, 'Female', '1988-03-09', 'Single', NULL, 37, '09281234567', 'anna.lopez@email.com', 'Lot 12, Fairview, Quezon City', 'AB+', 'Migraines', 'Pollen', 'Pending'),
+(4, 'Joseph', 'E.', 'Cruz', 'Jr.', 'Male', '1975-12-25', 'Married', NULL, 49, '09191234567', 'joseph.cruz@email.com', 'San Pedro, Laguna', 'O-', 'High cholesterol', 'Shellfish', 'Active'),
+
+(2, 'Marites', 'C.', 'Garcia', NULL, 'Female', '1995-07-21', 'Single', NULL, 30, '09081234567', 'marites.garcia@email.com', 'Baguio City', 'A-', 'None', 'None', 'Active'),
+(2, 'Robert', 'D.', 'Tan', NULL, 'Male', '1982-06-10', 'Married', NULL, 43, '09191234568', 'robert.tan@email.com', 'Cebu City', 'B-', 'Heart Disease', 'Latex', 'Inactive'),
+(2, 'Angela', 'E.', 'Ramos', NULL, 'Female', '1993-01-30', 'Single', NULL, 32, '09981234567', 'angela.ramos@email.com', 'Davao City', 'O+', 'Anemia', 'Penicillin', 'Active'),
+(2, 'Michael', 'F.', 'Dela Cruz', NULL, 'Male', '1987-08-05', 'Married', 'Hearing Impairment', 38, '09291234567', 'michael.dc@email.com', 'Iloilo City', 'A+', 'High blood pressure', 'None', 'Pending'),
+(2, 'Liza', 'G.', 'Torres', NULL, 'Female', '1992-02-28', 'Single', NULL, 33, '09181234568', 'liza.torres@email.com', 'Pasig City', 'AB-', 'None', 'Chocolate', 'Active'),
+
+(4, 'Patrick', 'H.', 'Navarro', NULL, 'Male', '1989-10-19', 'Married', NULL, 36, '09301234567', 'patrick.navarro@email.com', 'Mandaluyong City', 'B+', 'Allergic rhinitis', 'Dust', 'Active'),
+(5, 'Katrina', 'I.', 'Mendoza', NULL, 'Female', '1997-03-14', 'Single', NULL, 28, '09451234567', 'katrina.mendoza@email.com', 'Taguig City', 'O+', 'None', 'None', 'Pending'),
+(5, 'Diego', 'J.', 'Fernandez', NULL, 'Male', '1984-01-08', 'Married', NULL, 41, '09581234567', 'diego.fernandez@email.com', 'Las Piñas City', 'A+', 'Ulcer', 'Seafood', 'Active'),
+(4, 'Sophia', 'K.', 'Villanueva', NULL, 'Female', '1991-05-23', 'Single', NULL, 34, '09691234567', 'sophia.villanueva@email.com', 'Makati City', 'B+', 'Anxiety', 'None', 'Inactive'),
+(5, 'Erwin', 'L.', 'Castro', NULL, 'Male', '1979-09-30', 'Married', NULL, 46, '09771234567', 'erwin.castro@email.com', 'Caloocan City', 'O-', 'Diabetes', 'Peanuts', 'Active'),
+
+(2, 'Grace', 'M.', 'Delos Reyes', NULL, 'Female', '1986-04-17', 'Married', NULL, 39, '09221234567', 'grace.delosreyes@email.com', 'Pasay City', 'A-', 'None', 'Shrimp', 'Active'),
+(2, 'Ramon', 'N.', 'Alvarez', NULL, 'Male', '1973-11-12', 'Widowed', NULL, 51, '09171234568', 'ramon.alvarez@email.com', 'Quezon City', 'AB+', 'Asthma', 'Dust', 'Active'),
+(4, 'Theresa', 'O.', 'Lim', NULL, 'Female', '1994-08-27', 'Single', NULL, 31, '09271234567', 'theresa.lim@email.com', 'Marikina City', 'B-', 'None', 'Pollen', 'Active'),
+(5, 'Ivan', 'P.', 'Gomez', NULL, 'Male', '1999-12-03', 'Single', NULL, 25, '09581234568', 'ivan.gomez@email.com', 'Cavite City', 'O+', 'None', 'None', 'Pending'),
+(5, 'Fatima', 'Q.', 'Domingo', NULL, 'Female', '1983-07-06', 'Married', NULL, 42, '09391234567', 'fatima.domingo@email.com', 'Bulacan', 'A+', 'Arthritis', 'None', 'Active');
+
+
+
+CREATE TABLE admissions (
+    admission_id INT AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    user_id INT, -- doctor or staff who admitted the patient
+    room_number VARCHAR(50),
+    admission_date DATE NOT NULL,
+    discharge_date DATE,
+    status ENUM('Admitted', 'Discharged', 'Transferred') DEFAULT 'Admitted',
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_admission_patient FOREIGN KEY (patient_id) REFERENCES patients(patient_id),
+    CONSTRAINT fk_admission_user FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+
+INSERT INTO admissions (
+    patient_id, user_id, room_number, admission_date, discharge_date, status, notes
+)
+VALUES
+(1, 4, 'A101', '2025-01-10', '2025-01-15', 'Discharged', 'Routine checkup and observation.'),
+(2, 5, 'B203', '2025-02-02', NULL, 'Admitted', 'Admitted for pneumonia treatment.'),
+(3, 4, 'C105', '2025-01-20', '2025-01-25', 'Discharged', 'Appendectomy successful.'),
+(4, 5, 'D110', '2025-03-05', '2025-03-12', 'Discharged', 'Recovered from dehydration.'),
+(5, 4, 'A102', '2025-03-22', NULL, 'Admitted', 'Observation after minor accident.'),
+
+(6, 2, 'B301', '2025-04-01', '2025-04-09', 'Discharged', 'Post-surgery recovery complete.'),
+(7, 2, 'C204', '2025-04-18', '2025-04-21', 'Discharged', 'Short stay for infection management.'),
+(8, 2, 'A201', '2025-05-10', NULL, 'Admitted', 'Monitoring for cardiac arrhythmia.'),
+(9, 2, 'D205', '2025-05-22', '2025-06-05', 'Transferred', 'Transferred to ICU for advanced care.'),
+(10, 2, 'B104', '2025-06-01', '2025-06-12', 'Discharged', 'Orthopedic surgery follow-up.'),
+
+(11, 4, 'C110', '2025-06-20', NULL, 'Admitted', 'Awaiting diagnostic imaging results.'),
+(12, 5, 'A302', '2025-07-03', '2025-07-09', 'Discharged', 'Routine maternity care.'),
+(13, 5, 'D101', '2025-07-15', '2025-07-20', 'Discharged', 'Treated for food poisoning.'),
+(14, 4, 'C210', '2025-08-01', NULL, 'Admitted', 'Chronic kidney disease monitoring.'),
+(15, 5, 'B305', '2025-08-15', '2025-08-30', 'Discharged', 'Recovered from COVID-19 complications.'),
+
+(16, 2, 'A205', '2025-09-05', NULL, 'Admitted', 'Undergoing chemotherapy.'),
+(17, 2, 'D310', '2025-09-10', '2025-09-25', 'Transferred', 'Moved to rehabilitation center.'),
+(18, 4, 'B102', '2025-09-20', NULL, 'Admitted', 'Post-surgical wound observation.'),
+(19, 5, 'C301', '2025-10-01', NULL, 'Admitted', 'Severe migraine evaluation.'),
+(20, 5, 'A108', '2025-10-12', '2025-10-18', 'Discharged', 'Treatment for flu and dehydration.');
+
+
+CREATE TABLE appointments (
+    appointment_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    patient_id INT NOT NULL,
+    appointment_date DATE NOT NULL,
+    appointment_time TIME NOT NULL,
+    status VARCHAR(50),
+    notes VARCHAR(50),
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (patient_id) REFERENCES patients(patient_id)
+);
+
+INSERT INTO appointments (user_id, patient_id, appointment_date, appointment_time, status, notes) VALUES
+(4, 1, CURDATE(), '08:30:00', 'Pending', 'Follow-up checkup for blood pressure'),
+(5, 2, CURDATE(), '09:00:00', 'Pending', 'Routine annual physical exam'),
+(4, 3, CURDATE(), '09:30:00', 'Pending', 'Fever and sore throat'),
+(5, 4, CURDATE(), '10:00:00', 'Completed', 'Post-surgery wound inspection'),
+(4, 5, CURDATE(), '10:30:00', 'Pending', 'High cholesterol consultation'),
+
+(2, 6, CURDATE(), '08:00:00', 'Pending', 'Skin rash evaluation'),
+(2, 7, CURDATE(), '08:30:00', 'Pending', 'Allergy symptoms review'),
+(2, 8, CURDATE(), '09:00:00', 'Completed', 'Follow-up after medication adjustment'),
+(2, 9, CURDATE(), '09:30:00', 'Cancelled', 'Patient rescheduled'),
+(2, 10, CURDATE(), '10:00:00', 'Pending', 'Migraine management'),
+
+(4, 11, CURDATE(), '10:30:00', 'Pending', 'New patient consultation'),
+(5, 12, CURDATE(), '11:00:00', 'Completed', 'Lab results discussion'),
+(5, 13, CURDATE(), '11:30:00', 'Pending', 'Routine diabetes checkup'),
+(4, 14, CURDATE(), '13:00:00', 'Pending', 'Back pain consultation'),
+(5, 15, CURDATE(), '13:30:00', 'Pending', 'High blood sugar evaluation'),
+
+(2, 16, CURDATE(), '14:00:00', 'Pending', 'Asthma control follow-up'),
+(2, 17, CURDATE(), '14:30:00', 'Pending', 'Blood test review'),
+(4, 18, CURDATE(), '15:00:00', 'Pending', 'Medication refill consultation'),
+(5, 19, CURDATE(), '15:30:00', 'Cancelled', 'Patient called off appointment'),
+(5, 20, CURDATE(), '16:00:00', 'Pending', 'Cardiac risk assessment');
+
+
+
